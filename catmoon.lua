@@ -1,10 +1,10 @@
--- Cat Moon Hub v7.3: Free Cam + Fly Speed rieng + ESP Player (Highlight + Name/HP/Dist)
+-- Cat Moon Hub v7.10: v7.9 + 2 nut nho < > chuyen nhanh muc tieu Spectate
 local P, RS, L, U, SS, VU = game:GetService("Players"), game:GetService("RunService"), game:GetService("Lighting"), game:GetService("UserInputService"), game:GetService("SoundService"), game:GetService("VirtualUser")
 local lp = P.LocalPlayer
 local pg = lp:WaitForChild("PlayerGui")
 if pg:FindFirstChild("BellHubLite") then pg.BellHubLite:Destroy() end
 
-local ICON_ID = ""
+local ICON_URL = "https://raw.githubusercontent.com/nhatdz67/nhat-bell-huh/refs/heads/main/cat_icon.png"
 local MEOW_SOUND_ID = "rbxassetid://9118823106"
 
 local gui = Instance.new("ScreenGui")
@@ -31,6 +31,21 @@ local function playMeow()
 	pcall(function() s:Play() end)
 end
 
+-- Tai icon meo tu GitHub bang getcustomasset (Delta ho tro)
+local function loadCatAsset()
+	local ok, res = pcall(function()
+		if writefile and getcustomasset then
+			local raw = game:HttpGet(ICON_URL)
+			if raw and #raw > 100 then
+				writefile("catmoon_icon_v710.png", raw)
+				return getcustomasset("catmoon_icon_v710.png")
+			end
+		end
+		return nil
+	end)
+	return ok and res or nil
+end
+
 -- Man hinh Loading
 local loadFrame = Instance.new("Frame")
 loadFrame.Size = UDim2.fromOffset(220, 76)
@@ -42,7 +57,7 @@ corner(loadFrame, 10)
 local loadTxt = Instance.new("TextLabel")
 loadTxt.Size = UDim2.new(1, 0, 0, 34)
 loadTxt.BackgroundTransparency = 1
-loadTxt.Text = "Cat Moon Hub v7.3..."
+loadTxt.Text = "Cat Moon Hub v7.10..."
 loadTxt.TextColor3 = Color3.new(1, 1, 1)
 loadTxt.Font = Enum.Font.GothamBold
 loadTxt.TextSize = 14
@@ -61,31 +76,84 @@ bar.Parent = barBg
 
 -- Nut icon Hub
 local iconBtn = Instance.new("ImageButton")
-iconBtn.Size = UDim2.fromOffset(52, 52)
+iconBtn.Size = UDim2.fromOffset(56, 56)
 iconBtn.Position = UDim2.fromScale(0.03, 0.22)
-iconBtn.BackgroundColor3 = Color3.fromRGB(24, 26, 34)
-iconBtn.Image = ICON_ID
+iconBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 iconBtn.ScaleType = Enum.ScaleType.Fit
 iconBtn.Visible = false
 iconBtn.Active = true
 iconBtn.Draggable = true
 iconBtn.Parent = gui
-corner(iconBtn, 26)
+corner(iconBtn, 28)
 
-if ICON_ID == "" then
-	local fallback = Instance.new("TextLabel")
-	fallback.Size = UDim2.fromScale(1, 1)
-	fallback.BackgroundTransparency = 1
-	fallback.Text = "CAT"
-	fallback.TextColor3 = Color3.fromRGB(255, 195, 65)
-	fallback.Font = Enum.Font.GothamBold
-	fallback.TextSize = 14
-	fallback.Parent = iconBtn
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(48, 42, 85)
+stroke.Thickness = 2
+stroke.Parent = iconBtn
+
+-- Fallback icon meo den mat to neu chua up cat_icon.png
+local function buildFallbackCat(parent)
+	local holder = Instance.new("Frame")
+	holder.Name = "CatFallback"
+	holder.Size = UDim2.fromScale(1, 1)
+	holder.BackgroundTransparency = 1
+	holder.Parent = parent
+
+	local head = Instance.new("Frame")
+	head.Size = UDim2.fromOffset(34, 28)
+	head.Position = UDim2.fromOffset(11, 16)
+	head.BackgroundColor3 = Color3.fromRGB(15, 15, 18)
+	head.BorderSizePixel = 0
+	head.Parent = holder
+	corner(head, 14)
+
+	local earL = Instance.new("Frame")
+	earL.Size = UDim2.fromOffset(12, 14)
+	earL.Position = UDim2.fromOffset(12, 9)
+	earL.Rotation = -15
+	earL.BackgroundColor3 = Color3.fromRGB(15, 15, 18)
+	earL.BorderSizePixel = 0
+	earL.Parent = holder
+	corner(earL, 4)
+
+	local earR = Instance.new("Frame")
+	earR.Size = UDim2.fromOffset(12, 14)
+	earR.Position = UDim2.fromOffset(32, 9)
+	earR.Rotation = 15
+	earR.BackgroundColor3 = Color3.fromRGB(15, 15, 18)
+	earR.BorderSizePixel = 0
+	earR.Parent = holder
+	corner(earR, 4)
+
+	for _, ex in ipairs({4, 19}) do
+		local eye = Instance.new("Frame")
+		eye.Size = UDim2.fromOffset(11, 13)
+		eye.Position = UDim2.fromOffset(ex, 8)
+		eye.BackgroundColor3 = Color3.new(1, 1, 1)
+		eye.BorderSizePixel = 0
+		eye.Parent = head
+		corner(eye, 6)
+
+		local pupil = Instance.new("Frame")
+		pupil.Size = UDim2.fromOffset(5, 7)
+		pupil.Position = UDim2.fromOffset(4, 4)
+		pupil.BackgroundColor3 = Color3.fromRGB(15, 15, 18)
+		pupil.BorderSizePixel = 0
+		pupil.Parent = eye
+		corner(pupil, 3)
+	end
+end
+
+local assetId = loadCatAsset()
+if assetId then
+	iconBtn.Image = assetId
+else
+	buildFallbackCat(iconBtn)
 end
 
 local main = Instance.new("Frame")
-main.Size = UDim2.fromOffset(236, 468)
-main.Position = UDim2.fromScale(0.11, 0.12)
+main.Size = UDim2.fromOffset(236, 552)
+main.Position = UDim2.fromScale(0.11, 0.06)
 main.BackgroundColor3 = Color3.fromRGB(26, 28, 36)
 main.Visible = false
 main.Active = true
@@ -96,13 +164,12 @@ corner(main, 10)
 local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, 0, 0, 32)
 title.BackgroundColor3 = Color3.fromRGB(48, 42, 85)
-title.Text = "Cat Moon v7.3 [Ctrl]"
+title.Text = "Cat Moon v7.10 [Ctrl | Alt]"
 title.TextColor3 = Color3.new(1, 1, 1)
 title.Font = Enum.Font.GothamBold
-title.TextSize = 14
+title.TextSize = 13
 title.Parent = main
 
--- 2 o chinh toc do rieng: Walk Speed & Fly Speed
 local function makeNumBox(x, w, placeholder, defaultVal)
 	local b = Instance.new("TextBox")
 	b.Size = UDim2.fromOffset(w, 28)
@@ -124,8 +191,8 @@ local flyBox = makeNumBox(122, 102, "Fly Spd", "75")
 
 local state = {
 	fly = false, freecam = false, noclip = false, speed = false, jump = false,
-	bright = false, aim = false, fixlag = false,
-	esp = false, clicktp = false, antiafk = false
+	bright = false, xray = false, aim = false, fixlag = false,
+	esp = false, clicktp = false, spectate = false, antiafk = false
 }
 local btns = {}
 local flyAtt, flyLV
@@ -139,9 +206,47 @@ local function charP()
 	return c and c:FindFirstChild("HumanoidRootPart"), c and c:FindFirstChildOfClass("Humanoid")
 end
 local function paint(k, lbl)
+	if not btns[k] then return end
 	btns[k].Text = lbl .. (state[k] and ": BAT" or ": TAT")
 	btns[k].BackgroundColor3 = state[k] and Color3.fromRGB(45, 165, 105) or Color3.fromRGB(62, 66, 82)
 end
+
+-- X-Ray
+local xraySaved = {}
+local function isCharPart(part)
+	for _, plr in ipairs(P:GetPlayers()) do
+		if plr.Character and part:IsDescendantOf(plr.Character) then
+			return true
+		end
+	end
+	return false
+end
+
+local function setXRay(enabled)
+	if enabled then
+		table.clear(xraySaved)
+		for _, v in ipairs(workspace:GetDescendants()) do
+			if v:IsA("BasePart") and not isCharPart(v) and v.Transparency < 0.95 then
+				xraySaved[v] = v.LocalTransparencyModifier
+				v.LocalTransparencyModifier = 0.72
+			end
+		end
+	else
+		for part, oldVal in pairs(xraySaved) do
+			if part and part.Parent then
+				part.LocalTransparencyModifier = oldVal
+			end
+		end
+		table.clear(xraySaved)
+	end
+end
+
+workspace.DescendantAdded:Connect(function(v)
+	if state.xray and v:IsA("BasePart") and not isCharPart(v) and v.Transparency < 0.95 then
+		xraySaved[v] = v.LocalTransparencyModifier
+		v.LocalTransparencyModifier = 0.72
+	end
+end)
 
 local function applyFixLag()
 	L.GlobalShadows = false
@@ -160,7 +265,7 @@ local function applyFixLag()
 	end
 end
 
--- ESP Nguoi choi (Highlight vien sang + Ten / HP / Khoang cach)
+-- ESP Nguoi choi
 local espFolder = Instance.new("Folder")
 espFolder.Name = "CatMoonESP"
 espFolder.Parent = gui
@@ -209,20 +314,28 @@ local function updateESP()
 	end
 end
 
--- Free Cam (giu nhan vat dung yen, di chuyen camera tu do)
+-- Free Cam
 local fcPos = Vector3.zero
 local fcYaw, fcPitch = 0, 0
-local savedWalk, savedJump
+local fcDragging = false
+local fcLastPos = nil
+local savedWalk, savedJump, savedMouseBehavior
 
 local function stopFreeCam()
 	if not state.freecam then return end
 	state.freecam = false
+	fcDragging = false
+	fcLastPos = nil
 	if btns.freecam then paint("freecam", "Free Cam") end
 	local cam = workspace.CurrentCamera
 	local r, h = charP()
 	if cam then
 		cam.CameraType = Enum.CameraType.Custom
 		if h then cam.CameraSubject = h end
+	end
+	if savedMouseBehavior then
+		pcall(function() U.MouseBehavior = savedMouseBehavior end)
+		savedMouseBehavior = nil
 	end
 	if r then r.Anchored = false end
 	if h then
@@ -236,10 +349,14 @@ local function startFreeCam()
 	local r, h = charP()
 	if not cam then return end
 	state.freecam = true
+	fcDragging = false
+	fcLastPos = nil
 	paint("freecam", "Free Cam")
 	fcPos = cam.CFrame.Position
 	local rx, ry = cam.CFrame:ToEulerAnglesYXZ()
 	fcPitch, fcYaw = rx, ry
+	savedMouseBehavior = U.MouseBehavior
+	pcall(function() U.MouseBehavior = Enum.MouseBehavior.Default end)
 	if r then r.Anchored = true; r.AssemblyLinearVelocity = Vector3.zero end
 	if h then
 		savedWalk = h.WalkSpeed
@@ -250,12 +367,32 @@ local function startFreeCam()
 	cam.CameraType = Enum.CameraType.Scriptable
 end
 
+U.InputBegan:Connect(function(input, gp)
+	if not state.freecam or gp then return end
+	if input.UserInputType == Enum.UserInputType.MouseButton2 or input.UserInputType == Enum.UserInputType.Touch then
+		fcDragging = true
+		fcLastPos = input.Position
+	end
+end)
+
+U.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton2 or input.UserInputType == Enum.UserInputType.Touch then
+		fcDragging = false
+		fcLastPos = nil
+	end
+end)
+
 U.InputChanged:Connect(function(input)
 	if not state.freecam then return end
 	if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-		if input.UserInputType == Enum.UserInputType.Touch or U:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then
-			fcYaw -= input.Delta.X * 0.0045
-			fcPitch = math.clamp(fcPitch - input.Delta.Y * 0.0045, -1.48, 1.48)
+		if input.UserInputType == Enum.UserInputType.Touch or fcDragging or U:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then
+			local delta = input.Delta
+			if delta.Magnitude < 0.01 and fcLastPos then
+				delta = input.Position - fcLastPos
+			end
+			fcLastPos = input.Position
+			fcYaw -= delta.X * 0.0055
+			fcPitch = math.clamp(fcPitch - delta.Y * 0.0055, -1.48, 1.48)
 		end
 	end
 end)
@@ -284,12 +421,25 @@ end
 
 local function stopFly()
 	state.fly = false
-	if btns.fly then paint("fly", "Fly Stable") end
+	if btns.fly then paint("fly", "Fly [Alt]") end
 	if flyLV then flyLV:Destroy() flyLV = nil end
 	if flyAtt then flyAtt:Destroy() flyAtt = nil end
 	local r, h = charP()
 	if h then h:ChangeState(Enum.HumanoidStateType.GettingUp) end
 	if r then r.AssemblyLinearVelocity = Vector3.zero end
+end
+
+local function toggleFly()
+	local r, h = charP()
+	if state.fly then
+		stopFly()
+		return
+	end
+	if state.freecam then stopFreeCam() end
+	if not r or not h then return end
+	state.fly = true
+	ensureFlyRig(r)
+	paint("fly", "Fly [Alt]")
 end
 
 local function getClosestTarget()
@@ -313,9 +463,144 @@ local function getClosestTarget()
 	return bestPart
 end
 
+local function findPlayerByQuery(query)
+	local q = string.lower((query or ""):gsub("^%s+", ""):gsub("%s+$", ""))
+	if q == "" then return nil end
+	for _, plr in ipairs(P:GetPlayers()) do
+		if plr ~= lp and (string.lower(plr.Name) == q or string.lower(plr.DisplayName) == q) then
+			return plr
+		end
+	end
+	for _, plr in ipairs(P:GetPlayers()) do
+		if plr ~= lp and (string.find(string.lower(plr.Name), q, 1, true) or string.find(string.lower(plr.DisplayName), q, 1, true)) then
+			return plr
+		end
+	end
+	return nil
+end
+
+local function getAliveOthers()
+	local list = {}
+	for _, plr in ipairs(P:GetPlayers()) do
+		if plr ~= lp and plr.Character then
+			local hum = plr.Character:FindFirstChildOfClass("Humanoid")
+			if hum and hum.Health > 0 then
+				table.insert(list, plr)
+			end
+		end
+	end
+	return list
+end
+
+local function findNearestPlayer()
+	local myRoot = charP()
+	if not myRoot then return nil end
+	local bestPlr, bestDist = nil, math.huge
+	for _, plr in ipairs(getAliveOthers()) do
+		local hrp = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+		if hrp then
+			local d = (hrp.Position - myRoot.Position).Magnitude
+			if d < bestDist then bestDist = d; bestPlr = plr end
+		end
+	end
+	return bestPlr
+end
+
+local tpBtn, tpBox
+local spectateTarget = nil
+
+local function stopSpectate()
+	state.spectate = false
+	spectateTarget = nil
+	if btns.spectate then paint("spectate", "Spectate") end
+	local cam = workspace.CurrentCamera
+	local _, h = charP()
+	if cam then
+		cam.CameraType = Enum.CameraType.Custom
+		if h then cam.CameraSubject = h end
+	end
+end
+
+local function applySpectateTarget(target)
+	if not target or not target.Character then return false end
+	local hum = target.Character:FindFirstChildOfClass("Humanoid")
+	if not hum or hum.Health <= 0 then return false end
+	if state.freecam then stopFreeCam() end
+	spectateTarget = target
+	state.spectate = true
+	if tpBox then tpBox.Text = target.Name end
+	if btns.spectate then
+		btns.spectate.Text = "Xem: " .. target.DisplayName
+		btns.spectate.BackgroundColor3 = Color3.fromRGB(45, 165, 105)
+	end
+	local cam = workspace.CurrentCamera
+	if cam then
+		cam.CameraType = Enum.CameraType.Custom
+		cam.CameraSubject = hum
+	end
+	return true
+end
+
+local function startSpectate()
+	local query = tpBox and tpBox.Text or ""
+	local target = findPlayerByQuery(query)
+	if not target and query:gsub("%s+", "") == "" then
+		target = findNearestPlayer()
+	end
+	if not target or not applySpectateTarget(target) then
+		if btns.spectate then
+			btns.spectate.Text = "Spectate: Khong thay"
+			task.delay(1.2, function()
+				if not state.spectate and btns.spectate then paint("spectate", "Spectate") end
+			end)
+		end
+	end
+end
+
+local function cycleSpectate(step)
+	local list = getAliveOthers()
+	if #list == 0 then
+		if btns.spectate then
+			btns.spectate.Text = "Spectate: Khong thay"
+			task.delay(1.2, function()
+				if not state.spectate and btns.spectate then paint("spectate", "Spectate") end
+			end)
+		end
+		return
+	end
+	local idx = 0
+	if spectateTarget then
+		for i, plr in ipairs(list) do
+			if plr == spectateTarget then idx = i; break end
+		end
+	end
+	local nextIdx = ((idx - 1 + step) % #list) + 1
+	if idx == 0 then
+		nextIdx = (step > 0) and 1 or #list
+	end
+	applySpectateTarget(list[nextIdx])
+end
+
+local function tpToQuery()
+	local r = charP()
+	if not r or not tpBox then return end
+	local target = findPlayerByQuery(tpBox.Text)
+	if not target or not target.Character then
+		if tpBtn then tpBtn.Text = "TP Player: Khong thay" end
+		task.delay(1.2, function() if tpBtn then tpBtn.Text = "TP Player" end end)
+		return
+	end
+	local tRoot = target.Character:FindFirstChild("HumanoidRootPart")
+	if not tRoot then return end
+	if state.freecam then stopFreeCam() end
+	r.CFrame = tRoot.CFrame * CFrame.new(0, 0, 3.5) + Vector3.new(0, 1.5, 0)
+	if tpBtn then tpBtn.Text = "TP -> " .. target.DisplayName end
+	task.delay(1.2, function() if tpBtn then tpBtn.Text = "TP Player" end end)
+end
+
 local function addBtn(k, lbl, y)
 	local b = Instance.new("TextButton")
-	b.Size = UDim2.new(0.89, 0, 0, 30)
+	b.Size = UDim2.new(0.89, 0, 0, 28)
 	b.Position = UDim2.fromOffset(13, y)
 	b.BackgroundColor3 = Color3.fromRGB(62, 66, 82)
 	b.Text = lbl .. ": TAT"
@@ -328,14 +613,10 @@ local function addBtn(k, lbl, y)
 	b.MouseButton1Click:Connect(function()
 		local r, h = charP()
 		if k == "fly" then
-			if state.fly then stopFly() return end
-			if state.freecam then stopFreeCam() end
-			if not r or not h then return end
-			state.fly = true
-			ensureFlyRig(r)
-			paint("fly", lbl)
+			toggleFly()
 		elseif k == "freecam" then
 			if state.freecam then stopFreeCam() else
+				if state.spectate then stopSpectate() end
 				if state.fly then stopFly() end
 				startFreeCam()
 			end
@@ -351,6 +632,9 @@ local function addBtn(k, lbl, y)
 			state.bright = not state.bright; paint("bright", lbl)
 			L.Brightness = state.bright and 2.5 or oldL[1]; L.ClockTime = state.bright and 14 or oldL[2]
 			L.FogEnd = state.bright and 1e5 or oldL[3]; L.GlobalShadows = not state.bright and oldL[4]
+		elseif k == "xray" then
+			state.xray = not state.xray; paint("xray", lbl)
+			setXRay(state.xray)
 		elseif k == "aim" then
 			state.aim = not state.aim; paint("aim", lbl)
 		elseif k == "fixlag" then
@@ -370,17 +654,91 @@ local function addBtn(k, lbl, y)
 	end)
 end
 
-addBtn("fly", "Fly Stable", 74)
-addBtn("freecam", "Free Cam", 108)
-addBtn("noclip", "Noclip", 142)
-addBtn("speed", "Speed", 176)
-addBtn("jump", "Super Jump", 210)
-addBtn("bright", "Fullbright", 244)
-addBtn("aim", "Aimbot", 278)
-addBtn("fixlag", "Fix Lag", 312)
-addBtn("esp", "ESP Player", 346)
-addBtn("clicktp", "Click TP", 380)
-addBtn("antiafk", "Anti-AFK", 414)
+addBtn("fly", "Fly [Alt]", 74)
+addBtn("freecam", "Free Cam", 106)
+addBtn("noclip", "Noclip", 138)
+addBtn("speed", "Speed", 170)
+addBtn("jump", "Super Jump", 202)
+addBtn("bright", "Fullbright", 234)
+addBtn("xray", "X-Ray", 266)
+addBtn("aim", "Aimbot", 298)
+addBtn("fixlag", "Fix Lag", 330)
+addBtn("esp", "ESP Player", 362)
+addBtn("clicktp", "Click TP", 394)
+
+-- TP Player + o nhap ten ngay ben duoi
+tpBtn = Instance.new("TextButton")
+tpBtn.Size = UDim2.new(0.89, 0, 0, 28)
+tpBtn.Position = UDim2.fromOffset(13, 426)
+tpBtn.BackgroundColor3 = Color3.fromRGB(72, 110, 195)
+tpBtn.Text = "TP Player"
+tpBtn.TextColor3 = Color3.new(1, 1, 1)
+tpBtn.Font = Enum.Font.GothamBold
+tpBtn.TextSize = 12
+tpBtn.Parent = main
+corner(tpBtn, 7)
+tpBtn.MouseButton1Click:Connect(tpToQuery)
+
+tpBox = Instance.new("TextBox")
+tpBox.Size = UDim2.new(0.89, 0, 0, 24)
+tpBox.Position = UDim2.fromOffset(13, 457)
+tpBox.BackgroundColor3 = Color3.fromRGB(40, 43, 55)
+tpBox.PlaceholderText = "Nhap ten / DisplayName..."
+tpBox.Text = ""
+tpBox.TextColor3 = Color3.new(1, 1, 1)
+tpBox.PlaceholderColor3 = Color3.fromRGB(155, 162, 180)
+tpBox.Font = Enum.Font.Gotham
+tpBox.TextSize = 11
+tpBox.ClearTextOnFocus = false
+tpBox.Parent = main
+corner(tpBox, 6)
+tpBox.FocusLost:Connect(function(enterPressed)
+	if enterPressed then
+		if state.spectate then startSpectate() else tpToQuery() end
+	end
+end)
+
+-- Hang Spectate: [<] [Spectate: TAT] [>]
+local specPrevBtn = Instance.new("TextButton")
+specPrevBtn.Size = UDim2.fromOffset(28, 28)
+specPrevBtn.Position = UDim2.fromOffset(13, 485)
+specPrevBtn.BackgroundColor3 = Color3.fromRGB(52, 56, 72)
+specPrevBtn.Text = "<"
+specPrevBtn.TextColor3 = Color3.new(1, 1, 1)
+specPrevBtn.Font = Enum.Font.GothamBold
+specPrevBtn.TextSize = 13
+specPrevBtn.Parent = main
+corner(specPrevBtn, 7)
+specPrevBtn.MouseButton1Click:Connect(function() cycleSpectate(-1) end)
+
+local specBtn = Instance.new("TextButton")
+specBtn.Size = UDim2.fromOffset(146, 28)
+specBtn.Position = UDim2.fromOffset(45, 485)
+specBtn.BackgroundColor3 = Color3.fromRGB(62, 66, 82)
+specBtn.Text = "Spectate: TAT"
+specBtn.TextColor3 = Color3.new(1, 1, 1)
+specBtn.Font = Enum.Font.GothamBold
+specBtn.TextSize = 12
+specBtn.Parent = main
+corner(specBtn, 7)
+btns.spectate = specBtn
+specBtn.MouseButton1Click:Connect(function()
+	if state.spectate then stopSpectate() else startSpectate() end
+end)
+
+local specNextBtn = Instance.new("TextButton")
+specNextBtn.Size = UDim2.fromOffset(28, 28)
+specNextBtn.Position = UDim2.fromOffset(195, 485)
+specNextBtn.BackgroundColor3 = Color3.fromRGB(52, 56, 72)
+specNextBtn.Text = ">"
+specNextBtn.TextColor3 = Color3.new(1, 1, 1)
+specNextBtn.Font = Enum.Font.GothamBold
+specNextBtn.TextSize = 13
+specNextBtn.Parent = main
+corner(specNextBtn, 7)
+specNextBtn.MouseButton1Click:Connect(function() cycleSpectate(1) end)
+
+addBtn("antiafk", "Anti-AFK", 517)
 
 -- Click TP
 local mouse = lp:GetMouse()
@@ -388,6 +746,7 @@ mouse.Button1Down:Connect(function()
 	if not state.clicktp then return end
 	local r = charP()
 	if r and mouse.Hit then
+		if state.freecam then stopFreeCam() end
 		r.CFrame = CFrame.new(mouse.Hit.Position + Vector3.new(0, 3, 0))
 	end
 end)
@@ -414,12 +773,21 @@ U.InputBegan:Connect(function(input, gp)
 	if gp then return end
 	if input.KeyCode == Enum.KeyCode.LeftControl or input.KeyCode == Enum.KeyCode.RightControl then
 		toggleMenu()
+	elseif input.KeyCode == Enum.KeyCode.LeftAlt or input.KeyCode == Enum.KeyCode.RightAlt then
+		toggleFly()
+	end
+end)
+
+P.PlayerRemoving:Connect(function(plr)
+	if state.spectate and plr == spectateTarget then
+		stopSpectate()
 	end
 end)
 
 lp.CharacterAdded:Connect(function(char)
 	stopFly()
 	stopFreeCam()
+	if state.spectate then stopSpectate() end
 	task.wait(0.35)
 	local h = char:FindFirstChildOfClass("Humanoid")
 	if h then
@@ -481,6 +849,12 @@ end)
 RS.RenderStepped:Connect(function(dt)
 	local cam = workspace.CurrentCamera
 	if state.freecam and cam then
+		local turnSpeed = 2.1
+		if U:IsKeyDown(Enum.KeyCode.Left) then fcYaw += turnSpeed * dt end
+		if U:IsKeyDown(Enum.KeyCode.Right) then fcYaw -= turnSpeed * dt end
+		if U:IsKeyDown(Enum.KeyCode.Up) then fcPitch = math.clamp(fcPitch + turnSpeed * dt, -1.48, 1.48) end
+		if U:IsKeyDown(Enum.KeyCode.Down) then fcPitch = math.clamp(fcPitch - turnSpeed * dt, -1.48, 1.48) end
+
 		local rot = CFrame.fromEulerAnglesYXZ(fcPitch, fcYaw, 0)
 		local move = Vector3.zero
 		if U:IsKeyDown(Enum.KeyCode.W) then move += rot.LookVector end
@@ -493,6 +867,20 @@ RS.RenderStepped:Connect(function(dt)
 			fcPos += move.Unit * flySpd() * dt
 		end
 		cam.CFrame = CFrame.new(fcPos) * rot
+		return
+	end
+
+	if state.spectate and cam then
+		local tChar = spectateTarget and spectateTarget.Character
+		local tHum = tChar and tChar:FindFirstChildOfClass("Humanoid")
+		if tHum and tHum.Health > 0 then
+			if cam.CameraSubject ~= tHum then
+				cam.CameraType = Enum.CameraType.Custom
+				cam.CameraSubject = tHum
+			end
+		else
+			stopSpectate()
+		end
 		return
 	end
 
